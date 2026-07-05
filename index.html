@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Алхимия Слизней: Волшебный Мерж</title>
+    
+    <!-- SEO Optimization -->
+    <meta name="description" content="Увлекательная физическая головоломка с милыми алхимическими слизнями! Объединяйте одинаковых слизней, чтобы вырастить гигантского Космического Бога-Слизня.">
+    <meta name="keywords" content="игра, головоломка, мерж, слизни, алхимия, суйка, суйка гейм, игры онлайн, яндекс игры, вк игры">
+    
+    <!-- Open Graph for VK Sharing -->
+    <meta property="og:title" content="Алхимия Слизней: Волшебный Мерж">
+    <meta property="og:description" content="Объединяйте одинаковых слизней, чтобы получить легендарного Космического Бога-Слизня!">
+    <meta property="og:type" content="website">
+    
+    <!-- Include Stylesheet -->
+    <link rel="stylesheet" href="index.css">
+    
+    <!-- SDK Scripts (Yandex & VK Bridge) -->
+    <!-- Relative path for Yandex server package submission -->
+    <script async src="/sdk.js" onerror="console.warn('Local SDK load fallback or missing Yandex SDK script')"></script>
+    <!-- VK Bridge browser script -->
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" onerror="console.warn('VK Bridge script load fallback')"></script>
+</head>
+<body>
+    <!-- Animated Starfield Background -->
+    <div class="stars-bg" id="stars-bg"></div>
+
+    <!-- Main Game Container -->
+    <div class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <div class="score-box">
+                <span class="score-label" id="lbl-score">Счёт</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+            
+            <div class="next-box">
+                <span class="score-label" id="lbl-next">След.</span>
+                <div class="next-preview">
+                    <canvas id="next-canvas" width="46" height="46"></canvas>
+                </div>
+            </div>
+            
+            <div class="controls-box">
+                <button class="btn-round" id="btn-settings" title="Настройки">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+                <button class="btn-round" id="btn-info" title="Справка">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+                <button class="btn-round" id="btn-restart" title="Заново">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Canvas Playing Area -->
+        <main class="play-area">
+            <div class="warning-line" id="warning-line"></div>
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Main Menu Overlay -->
+            <div class="overlay" id="menu-overlay">
+                <h1 class="modal-title">Алхимия Слизней</h1>
+                <p class="modal-text">Бросайте слизней в котел алхимика. Объединяйте одинаковые элементы, чтобы создавать более крупные и мощные!</p>
+                
+                <h3 class="score-label" style="margin-top: 10px;">Эволюция слизней:</h3>
+                <div class="recipe-list" id="menu-recipes">
+                    <!-- Script will populate this with colorful circles and names -->
+                </div>
+
+                <button class="btn-primary" id="btn-play">Начать игру</button>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div class="overlay hidden" id="gameover-overlay">
+                <h2 class="modal-title" style="color: var(--neon-magenta)">Реакция завершена</h2>
+                <p class="modal-text" id="gameover-text">Котел переполнился! Ваша алхимическая смесь взорвалась.</p>
+                
+                <div class="score-box" style="align-items: center; margin-bottom: 24px;">
+                    <span class="score-label">Итоговый Счёт</span>
+                    <span class="score-value" id="final-score" style="font-size: 42px; color: var(--neon-yellow)">0</span>
+                    <span class="score-label" id="highscore-msg" style="margin-top: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.5)">Рекорд: 0</span>
+                </div>
+
+                <button class="btn-primary" id="btn-action-restart">Сварить заново</button>
+            </div>
+
+            <!-- Help / Info Overlay -->
+            <div class="overlay hidden" id="help-overlay">
+                <h2 class="modal-title">Как играть?</h2>
+                <div class="modal-text" style="text-align: left; font-size: 13px;">
+                    <p style="margin-bottom: 8px;">🧪 <b>Цель:</b> объединить слизней одинакового уровня. При слиянии они превращаются в одного слизня уровнем выше.</p>
+                    <p style="margin-bottom: 8px;">👉 <b>Управление:</b> перемещайте палец или мышку по экрану, чтобы прицелиться. Отпустите палец или кликните левой кнопкой мыши, чтобы сбросить слизня.</p>
+                    <p style="margin-bottom: 8px;">⚠️ <b>Внимание:</b> если слизни переполнят котел (поднимутся выше красной линии) и продержатся там более 3 секунд, игра закончится.</p>
+                    <p style="margin-bottom: 8px;">🌟 Достигните 11-го уровня — <b>Космического Бога-Слизня</b>!</p>
+                </div>
+                <button class="btn-primary" id="btn-help-close" style="padding: 10px 24px; font-size: 14px;">Понятно</button>
+            </div>
+
+            <!-- Settings Overlay -->
+            <div class="overlay hidden" id="settings-overlay">
+                <h2 class="modal-title">Настройки</h2>
+                <div class="modal-text" style="width: 100%; max-width: 280px; text-align: left; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span>🔊 Звуковые эффекты</span>
+                        <label class="switch">
+                            <input type="checkbox" id="chk-sound" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 12px 0;">
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6;">
+                        <p>ℹ️ <b>Игра:</b> Алхимия Слизней</p>
+                        <p>👤 <b>Разработчик:</b> skugeorg</p>
+                        <p>🔢 <b>Версия:</b> 1.0.0</p>
+                    </div>
+                </div>
+                <button class="btn-primary" id="btn-settings-close">Закрыть</button>
+            </div>
+            
+            <!-- Mock Ad Interstitial Overlay -->
+            <div class="overlay hidden" id="mock-ad-overlay">
+                <div class="ad-icon">📺</div>
+                <h3 class="modal-title" style="font-size: 24px; color: var(--neon-yellow);">Рекламная пауза</h3>
+                <p class="modal-text" style="margin-bottom: 0;">(Симуляция интеграции рекламы Яндекс/VK)</p>
+                <div class="countdown-box">
+                    Игра продолжится через: <span id="mock-ad-countdown">3</span> сек
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="game-footer">
+            <span>v1.0.0 © Slime Alchemy</span>
+            <span class="badge badge-local" id="platform-badge">Режим: LOCAL</span>
+        </footer>
+    </div>
+
+
+
+    <!-- Core Game Scripts -->
+    <script src="unified-sdk.js?v=1.0.1"></script>
+    <script src="game.js?v=1.0.1"></script>
+    <script>
+        // Setup simple starfield background
+        const starsBg = document.getElementById('stars-bg');
+        const numStars = 60;
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.animationDelay = `${Math.random() * 3}s`;
+            star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            starsBg.appendChild(star);
+        }
+
+
+
+        // Synchronized initialization of SDK and Game Engine
+        async function initGame() {
+            try {
+                // 1. Initialize SDK (detects platform, sets up ads & mute handlers)
+                await window.sdkManager.init();
+                
+                // 2. Initialize Game Engine
+                const game = new GameEngine();
+                window.gameInstance = game;
+                await game.init();
+            } catch (err) {
+                console.error("Initialization failed:", err);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
